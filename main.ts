@@ -48,6 +48,14 @@ const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
 const entry = [pick(setups), pick(rationalisations), pick(punches)].join(" ");
 
+// Gate guard: refuse to write an entry that breaks the bounty rules
+// (single line, 1-140 chars, not whitespace-only) instead of silently
+// shipping an invalid line if a part is ever edited past the limit.
+const entryChars = [...entry].length;
+if (entry.trim().length === 0 || entryChars > 140 || /[\r\n]/.test(entry)) {
+  throw new Error(`entry violates gate (chars=${entryChars})`);
+}
+
 // --- Write -----------------------------------------------------------------
 
 mkdirSync("/output", { recursive: true });
